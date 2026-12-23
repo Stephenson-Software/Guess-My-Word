@@ -527,5 +527,33 @@ class TestGuessMyWord(unittest.TestCase):
 		self.assertIn("The word was DICE", output)
 
 
+class TestMilestones(unittest.TestCase):
+	def milestones(self, guesses):
+		with patch("guessMyWord.reached") as reached:
+			playGame(guesses)
+		return list(dict.fromkeys(call.args[0] for call in reached.call_args_list))
+
+	def test_nothingBeforeAFourLetterGuess(self):
+		self.assertEqual(self.milestones(["a", EOFError()]), [])
+
+	def test_firstGuess(self):
+		self.assertEqual(self.milestones(["ZZZZ", EOFError()]), ["first-guess"])
+
+	def test_findingTheWord(self):
+		self.assertEqual(self.milestones(["DICE"]), ["first-guess", "word-found", "game-finished"])
+
+	def test_usingUpTheGuesses(self):
+		self.assertEqual(self.milestones(["ZZZZ"] * 5), ["first-guess", "game-finished"])
+
+	def test_reachedTellsThePageAndNeverRaises(self):
+		js = unittest.mock.Mock()
+		with patch.dict(sys.modules, {"js": js}):
+			guessMyWord.reached("word-found")
+			js.takArcade.assert_called_once_with('{"kind": "reached", "milestone": "word-found"}')
+			js.takArcade.side_effect = RuntimeError("no page")
+			guessMyWord.reached("word-found")
+		guessMyWord.reached("word-found")
+
+
 if __name__ == "__main__":
 	unittest.main()

@@ -5,6 +5,15 @@ import unicodedata
 from random import randint
 
 
+def reached(milestone):
+	"""Tell the arcade the player got this far; does nothing anywhere else."""
+	try:
+		import js, json
+		js.takArcade(json.dumps({"kind": "reached", "milestone": milestone}))
+	except Exception:
+		pass
+
+
 # @author Daniel McCoy Stephenson
 # @since December 2016
 class GuessMyWord:
@@ -35,6 +44,7 @@ class GuessMyWord:
 				print("That isn't four characters long!")
 				self.guesses -= 1
 				continue
+			reached("first-guess")
 			
 			incommon = 0
 			y = 0
@@ -51,7 +61,10 @@ class GuessMyWord:
 				print("\nYou got the word! It was", wordToGuess) 
 				self.guesses = 0
 				won = True
+				reached("word-found")
 				
+		if self.guesses <= 0:  # not when the input ended early
+			reached("game-finished")
 		if won == False:
 			print("\nThe word was", wordToGuess)
 
