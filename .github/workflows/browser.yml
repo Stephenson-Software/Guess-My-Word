@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install tak (bundle builder + console runtime)
-        run: pip install "tak @ git+https://github.com/Stephenson-Software/tak@56e2a5b7d851e06bcadcd788576f139afa8dabeb"
+        run: pip install "tak @ git+https://github.com/Stephenson-Software/tak@v0.8.0"
       - name: The game's own tests
         run: python3 -m unittest discover -s tests -t .
       - name: Build the browser bundle
